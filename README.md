@@ -34,11 +34,11 @@ The exe is not code-signed, and files copied from the internet or another
 computer carry a "downloaded" mark that makes SmartScreen warn about any
 unfamiliar exe. First run only, do either:
 
-  1. Click 「詳細情報」 (More info), then 「実行」 (Run anyway), or
+  1. Click (More info), then (Run anyway), or
   2. Double-click _extras\unblock.bat once - it removes the downloaded mark
      from every file here - then start PDF_Injection_Checker.exe again.
 
-If the PC has "Smart App Control" (スマート アプリ コントロール) turned on,
+If the PC has "Smart App Control" turned on,
 Windows blocks every unsigned exe with no "Run anyway" option. In that case
 turn Smart App Control off in Windows Security, or use the Python fallback:
 python _extras\scripts\main.py (needs Python 3.8+).
