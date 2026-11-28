@@ -1,4 +1,4 @@
-PDF Injection Checker
+PDF Prompt Injection Checker
 =====================
 Finds text that is hidden from humans but still readable by software
 (prompt-injection / canary tricks), plus structural red flags in PDF files.
