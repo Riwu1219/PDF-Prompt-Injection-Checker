@@ -1,5 +1,7 @@
 PDF Prompt Injection Checker
 =====================
+YOU NEED TO INSTALL HOLE FOLDER TO USE IT
+
 Finds text that is hidden from humans but still readable by software
 (prompt-injection / canary tricks), plus structural red flags in PDF files.
 
@@ -15,7 +17,7 @@ _extras\                    Source code, fallback launchers, screenshot,
                             unblock helper (see the SmartScreen note below).
 
 
-How to use (Windows, no installation)
+How to use (Windows, no extra installation)
 -------------------------------------
 1. Double-click PDF_Injection_Checker.exe - a window opens.
 2. Click "Choose PDF file(s)…" or "Choose folder…", or drag a PDF onto the exe.
