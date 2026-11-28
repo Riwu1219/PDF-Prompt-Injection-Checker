@@ -28,7 +28,7 @@ How to use (Windows, no installation)
 Nothing else is required: the exe is self-contained. Keep the two support
 folders next to it (move the whole folder when copying the tool elsewhere).
 
-If Windows shows "Windows protected your PC" / 「Windows によって PC が保護されました」
+If Windows shows "Windows protected your PC"
 --------------------------------------------------------------------------
 The exe is not code-signed, and files copied from the internet or another
 computer carry a "downloaded" mark that makes SmartScreen warn about any
