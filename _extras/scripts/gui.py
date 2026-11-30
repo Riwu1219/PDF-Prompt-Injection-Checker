@@ -87,20 +87,36 @@ def report_dir() -> Path:
 _last_open_error = ""
 
 
-def open_folder(path: Path) -> bool:
-    """Open a folder in Explorer. Returns False if Windows refused to start it."""
+def open_folder(path: Path, select: Path | None = None) -> bool:
+    """Open a folder in Explorer. Returns False if Windows refused to start it.
+
+    Tries several launch styles because some launchers (elevated apps, sandboxed
+    apps) refuse ShellExecute but still allow a direct explorer.exe spawn.
+    """
     global _last_open_error
+    errors: list[str] = []
+    target = str(path)
     try:
-        os.startfile(str(path))  # type: ignore[attr-defined]
+        os.startfile(target)  # type: ignore[attr-defined]
         return True
     except OSError as exc:
-        _last_open_error = f"{type(exc).__name__}: {exc}"
-    try:
-        subprocess.Popen(["explorer.exe", str(path)], close_fds=True)
-        return True
-    except OSError as exc:
-        _last_open_error = f"{type(exc).__name__}: {exc}"
-        return False
+        errors.append(f"startfile: {exc}")
+    windir = os.environ.get("WINDIR", r"C:\Windows")
+    attempts: list[list[str]] = []
+    if select is not None:
+        attempts.append(["explorer.exe", f"/select,{select}"])
+    attempts.append(["explorer.exe", target])
+    attempts.append([os.path.join(windir, "explorer.exe"), target])
+    attempts.append(["cmd.exe", "/c", "start", "", target])
+    attempts.append([os.path.join(windir, "System32", "cmd.exe"), "/c", "start", "", target])
+    for cmd in attempts:
+        try:
+            subprocess.Popen(cmd, close_fds=True)
+            return True
+        except OSError as exc:
+            errors.append(f"{cmd[0]}: {exc}")
+    _last_open_error = " | ".join(errors)
+    return False
 
 
 class ReportsWindow(tk.Toplevel):
@@ -267,8 +283,10 @@ class App:
         self.btn_files = self._button(bar, "Choose PDF file(s)…", self.pick_files, primary=True)
         self.btn_folder = self._button(bar, "Choose folder…", self.pick_folder)
         self.btn_clear = self._button(bar, "Clear", self.clear)
+        self.btn_open = self._button(bar, "Open reports folder", self.open_reports_folder, primary=True)
+        self.btn_open.pack(side="right")
         self.btn_reports = self._button(bar, "Reports…", self.open_reports)
-        self.btn_reports.pack(side="right")
+        self.btn_reports.pack(side="right", padx=(0, 8))
 
         body = tk.Frame(self.root, bg=PANEL)
         body.pack(fill="both", expand=True, padx=pad)
@@ -351,6 +369,25 @@ class App:
             self._append(f"No .pdf files found in {root}\n", "meta")
             return
         self.start([str(p) for p in pdfs])
+
+    def open_reports_folder(self) -> None:
+        """Open the reports folder itself in Windows Explorer."""
+        global _last_open_error
+        try:
+            folder = report_dir()
+        except OSError as exc:
+            self._append(f"Could not find reports folder: {exc}\n", "error")
+            return
+        _last_open_error = ""
+        if open_folder(folder):
+            self._set_status(f"Opened {folder} in Explorer.")
+            return
+        self._append(
+            f"Windows did not open Explorer for {folder} ({_last_open_error}). "
+            "Showing the saved reports here instead - the folder path above can be copied.\n",
+            "note",
+        )
+        self.open_reports()
 
     def open_reports(self) -> None:
         try:

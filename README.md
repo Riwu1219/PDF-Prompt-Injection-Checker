@@ -23,9 +23,10 @@ How to use (Windows, no extra installation)
 2. Click "Choose PDF file(s)…" or "Choose folder…", or drag a PDF onto the exe.
 3. Results appear in the window: CLEAN or the list of findings with the hidden
    text it found. A JSON copy of each result is saved in reports\.
-   Click "Reports…" in the window to see the saved reports: it shows the
-   folder path, the report list and the report contents; "Copy path" copies
-   the folder path so you can paste it into Explorer.
+   "Open reports folder" opens reports\ directly in Windows Explorer.
+   If Windows blocks Explorer from this app, the same button shows the saved
+   reports inside the window instead; "Reports…" opens that in-app list at
+   any time, and "Copy path" copies the folder path for pasting into Explorer.
 
 Nothing else is required: the exe is self-contained. Keep the two support
 folders next to it (move the whole folder when copying the tool elsewhere).
