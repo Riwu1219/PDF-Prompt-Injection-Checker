@@ -87,11 +87,35 @@ def report_dir() -> Path:
 _last_open_error = ""
 
 
+def _explorer_exe() -> str:
+    windir = os.environ.get("WINDIR") or os.environ.get("SystemRoot") or r"C:\Windows"
+    return os.path.join(windir, "explorer.exe")
+
+
+def _shell_execute(target: str) -> bool:
+    """Ask the running Windows shell to open the target (no explorer.exe spawn)."""
+    global _last_open_error
+    try:
+        import ctypes
+
+        shell32 = ctypes.windll.shell32  # type: ignore[attr-defined]
+        shell32.ShellExecuteW.restype = ctypes.c_void_p
+        for verb in ("open", "explore"):
+            code = int(shell32.ShellExecuteW(None, verb, target, None, None, 1) or 0)
+            if code > 32:
+                return True
+            _last_open_error = f"ShellExecuteW({verb}) error {code}"
+    except Exception as exc:  # noqa: BLE001
+        _last_open_error = f"ShellExecuteW: {exc}"
+    return False
+
+
 def open_folder(path: Path, select: Path | None = None) -> bool:
     """Open a folder in Explorer. Returns False if Windows refused to start it.
 
-    Tries several launch styles because some launchers (elevated apps, sandboxed
-    apps) refuse ShellExecute but still allow a direct explorer.exe spawn.
+    Some launchers (apps started from a sandboxed/restricted parent) cannot open
+    Explorer at all: explorer.exe then dies with 0xC0000142. Every fallback here
+    is guarded so that case ends up as a plain False instead of a crash dialog.
     """
     global _last_open_error
     errors: list[str] = []
@@ -101,20 +125,29 @@ def open_folder(path: Path, select: Path | None = None) -> bool:
         return True
     except OSError as exc:
         errors.append(f"startfile: {exc}")
-    windir = os.environ.get("WINDIR", r"C:\Windows")
-    attempts: list[list[str]] = []
-    if select is not None:
-        attempts.append(["explorer.exe", f"/select,{select}"])
-    attempts.append(["explorer.exe", target])
-    attempts.append([os.path.join(windir, "explorer.exe"), target])
-    attempts.append(["cmd.exe", "/c", "start", "", target])
-    attempts.append([os.path.join(windir, "System32", "cmd.exe"), "/c", "start", "", target])
-    for cmd in attempts:
+    if _shell_execute(target):
+        return True
+    errors.append(_last_open_error or "ShellExecuteW failed")
+
+    cmd = [_explorer_exe(), f"/select,{select}"] if select is not None else [_explorer_exe(), target]
+    try:
+        import ctypes
+
+        k32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
+        # Child inherits the error mode: keep Windows from showing the
+        # "explorer.exe - Application Error" dialog in restricted sessions.
+        old = k32.SetErrorMode(0x0001 | 0x0002)
         try:
-            subprocess.Popen(cmd, close_fds=True)
-            return True
-        except OSError as exc:
-            errors.append(f"{cmd[0]}: {exc}")
+            proc = subprocess.Popen(cmd, close_fds=True)
+            try:
+                code = proc.wait(timeout=1.5)
+            except subprocess.TimeoutExpired:
+                return True
+        finally:
+            k32.SetErrorMode(old)
+        errors.append(f"explorer.exe exit 0x{code & 0xFFFFFFFF:08X}")
+    except OSError as exc:
+        errors.append(f"explorer.exe: {exc}")
     _last_open_error = " | ".join(errors)
     return False
 
@@ -189,9 +222,12 @@ class ReportsWindow(tk.Toplevel):
     def open_explorer(self) -> None:
         if open_folder(self.folder):
             self.status.configure(text="Opened in Explorer.")
-        else:
-            detail = f" ({_last_open_error})" if _last_open_error else ""
-            self.status.configure(text=f"Windows refused Explorer{detail} - use Copy path instead.")
+            return
+        self.copy_path()
+        self.status.configure(
+            text="Windows blocked Explorer here - the folder path was copied. "
+                 "Start the checker by double-clicking the exe and try again."
+        )
 
     def refresh(self) -> None:
         self.listbox.delete(0, "end")
@@ -382,9 +418,17 @@ class App:
         if open_folder(folder):
             self._set_status(f"Opened {folder} in Explorer.")
             return
+        try:
+            self.root.clipboard_clear()
+            self.root.clipboard_append(str(folder))
+            copied = " The folder path was copied to the clipboard."
+        except Exception:  # noqa: BLE001
+            copied = ""
         self._append(
-            f"Windows did not open Explorer for {folder} ({_last_open_error}). "
-            "Showing the saved reports here instead - the folder path above can be copied.\n",
+            f"Windows refused to start Explorer from this program ({_last_open_error}).{copied}\n"
+            "If the checker was started by another app (AI assistant, IDE, download prompt), "
+            "close it and double-click PDF_Injection_Checker.exe in File Explorer - the button "
+            "works then. Showing the saved reports here instead.\n",
             "note",
         )
         self.open_reports()

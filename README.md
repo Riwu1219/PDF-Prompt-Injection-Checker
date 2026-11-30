@@ -31,6 +31,12 @@ How to use (Windows, no extra installation)
 3. Results appear in the window: CLEAN or the list of findings with the hidden
    text it found. A JSON copy of each result is saved in reports\.
    "Open reports folder" opens reports\ directly in Windows Explorer.
+   If Windows shows an explorer.exe error (0xc0000142) or nothing happens,
+   the checker was started by a restricted launcher (an AI assistant window,
+   an IDE, a download prompt). Close it and double-click
+   PDF_Injection_Checker.exe in File Explorer instead - then the button opens
+   Explorer normally. The folder path is copied either way, so it can be
+   pasted into the Explorer address bar.
    If Windows blocks Explorer from this app, the same button shows the saved
    reports inside the window instead; "Reports…" opens that in-app list at
    any time, and "Copy path" copies the folder path for pasting into Explorer.
