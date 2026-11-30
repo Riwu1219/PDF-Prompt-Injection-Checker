@@ -1,6 +1,6 @@
 PDF Prompt Injection Checker
 =====================
-YOU NEED TO INSTALL HOLE FOLDER TO USE IT
+YOU NEED THE WHOLE FOLDER TO USE IT
 
 Finds text that is hidden from humans but still readable by software
 (prompt-injection / canary tricks), plus structural red flags in PDF files.
@@ -16,6 +16,13 @@ _internal\                  Runtime files for the exe (keep next to the exe).
 _extras\                    Source code, fallback launchers, screenshot,
                             unblock helper (see the SmartScreen note below).
 
+
+Download (no Git needed)
+------------------------
+On the GitHub page click the green "Code" button -> "Download ZIP", unpack the
+ZIP, then double-click PDF_Injection_Checker.exe. No Git and no Python needed.
+The ZIP (or Release asset, when one is published) always contains the latest
+build - keep the exe together with the _internal and _extras folders.
 
 How to use (Windows, no extra installation)
 -------------------------------------
