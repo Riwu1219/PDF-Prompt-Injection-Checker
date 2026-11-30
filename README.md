@@ -13,8 +13,7 @@ README.md                   This file.
 
 Support folders (leave them alone, they are needed):
 _internal\                  Runtime files for the exe (keep next to the exe).
-_extras\                    Source code, fallback launchers, screenshot,
-                            unblock helper (see the SmartScreen note below).
+_extras\                    Source code, fallback launchers, screenshot.
 
 
 Download (no Git needed)
@@ -48,11 +47,9 @@ If Windows shows "Windows protected your PC"
 --------------------------------------------------------------------------
 The exe is not code-signed, and files copied from the internet or another
 computer carry a "downloaded" mark that makes SmartScreen warn about any
-unfamiliar exe. First run only, do either:
+unfamiliar exe. First run only, do this:
 
-  1. Click (More info), then (Run anyway), or
-  2. Double-click _extras\unblock.bat once - it removes the downloaded mark
-     from every file here - then start PDF_Injection_Checker.exe again.
+  Click (More info), then (Run anyway).
 
 If the PC has "Smart App Control" turned on,
 Windows blocks every unsigned exe with no "Run anyway" option. In that case

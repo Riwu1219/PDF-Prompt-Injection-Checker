@@ -1,2 +1,4 @@
 # Local scan output (generated when checking PDFs - do not commit)
 reports/
+# release archives (attach to GitHub Releases, do not commit)
+*.zip
