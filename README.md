@@ -1,6 +1,15 @@
 PDF Prompt Injection Checker
 =====================
-YOU NEED THE WHOLE FOLDER TO USE IT
+## Download v1.0
+
+| Platform | File |
+|---|---|
+| Windows x64 (no install) | [PDF_Injection_Checker_v1.0_win64.zip](https://github.com/Riwu1219/PDF-Prompt-Injection-Checker/releases/download/v1.0/PDF_Injection_Checker_v1.0_win64.zip) |
+| macOS / Linux | [PDF_Injection_Checker_v1.0_macos_linux.zip](https://github.com/Riwu1219/PDF-Prompt-Injection-Checker/releases/download/v1.0/PDF_Injection_Checker_v1.0_macos_linux.zip) |
+
+See the [release notes](https://github.com/Riwu1219/PDF-Prompt-Injection-Checker/releases/tag/v1.0) for details.
+
+=====================
 
 Finds text that is hidden from humans but still readable by software
 (prompt-injection / canary tricks), plus structural red flags in PDF files.
