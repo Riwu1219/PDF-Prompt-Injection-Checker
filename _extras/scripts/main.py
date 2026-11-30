@@ -787,15 +787,15 @@ def check_pdf(path: Path) -> dict:
     blob = b"\n".join(blobs)
     struct = [
         (rb"/OCProperties", "find", "optional content (layers) dictionary"),
-        (rb"/OCG", "find", "optional content group"),
+        (rb"/OCG(?![A-Za-z0-9])", "find", "optional content group"),
         (rb"/JavaScript", "find", "JavaScript action"),
-        (rb"/JS", "find", "JavaScript string"),
+        (rb"/JS(?![A-Za-z0-9])", "find", "JavaScript string"),
         (rb"/OpenAction", "find", "automatic open action"),
         (rb"/Launch", "find", "launch action"),
         (rb"/EmbeddedFile", "find", "embedded file"),
         (rb"/Filespec", "find", "file specification"),
         (rb"/RichMedia", "find", "rich media"),
-        (rb"/AA", "find", "additional-actions dictionary"),
+        (rb"/AA(?![A-Za-z0-9])", "find", "additional-actions dictionary"),
         (rb"/XFA", "find", "XFA form"),
         (rb"/Subtype\s*/Form", "warn", "form XObject(s) (can carry text; normal in many PDFs)"),
         (rb"/URI", "warn", "URI link action(s)"),
