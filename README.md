@@ -21,7 +21,7 @@ README.md                   This file.
 
 Support folders (leave them alone, they are needed):
 _internal\                  Runtime files for the exe (keep next to the exe).
-_extras\                    Source code, fallback launchers, screenshot.
+_extras\                    Source code, fallback launchers.
 
 
 Download (no Git needed)
